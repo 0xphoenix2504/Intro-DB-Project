@@ -217,7 +217,7 @@ INSERT INTO prescription_items (prescription_id, medication_id, quantity, dosage
 (21, 1, 21, '1 daily'),
 (21, 5, 10, '1 daily');
 
--- Invoices are calculated from real visits
+
 INSERT INTO invoices (patient_id, appointment_id, invoice_date, total_amount)
 SELECT a.patient_id, a.appointment_id, a.appointment_date, d.consultation_fee
 FROM appointments a JOIN doctors d ON d.doctor_id = a.doctor_id
@@ -229,8 +229,7 @@ SELECT a.patient_id, a.admission_id, a.discharge_date,
 FROM admissions a JOIN rooms r ON r.room_id = a.room_id
 WHERE a.discharge_date IS NOT NULL ORDER BY a.admission_id;
 
--- Full payments (most invoices), then partial payments; the rest stay unpaid
--- (a temporary copy is needed because the payment trigger updates invoices)
+
 CREATE TEMPORARY TABLE tmp_inv AS SELECT invoice_id, invoice_date, total_amount FROM invoices;
 INSERT INTO payments (invoice_id, payment_date, amount, payment_method)
 SELECT invoice_id, invoice_date, total_amount,
